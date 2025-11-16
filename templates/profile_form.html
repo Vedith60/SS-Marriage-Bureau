@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - SS Maarriage Bureau Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-person-plus"></i> {{ title }}</h4>
+            </div>
+            <div class="card-body">
+                {% if profile %}
+                <div class="mb-3">
+                    <small class="text-muted">
+                        <strong>Created:</strong> {{ profile.created_at.strftime('%Y-%m-%d %H:%M:%S') }} | 
+                        <strong>Last Updated:</strong> {{ profile.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                    </small>
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ form.full_name.label(class="form-label") }}
+                            {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else "")) }}
+                            {% if form.full_name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.full_name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.caste.label(class="form-label") }}
+                            {{ form.caste(class="form-control" + (" is-invalid" if form.caste.errors else "")) }}
+                            {% if form.caste.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.caste.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.phone_number.label(class="form-label") }}
+                            {{ form.phone_number(class="form-control" + (" is-invalid" if form.phone_number.errors else "")) }}
+                            {% if form.phone_number.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.phone_number.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.age.label(class="form-label") }}
+                            {{ form.age(class="form-control" + (" is-invalid" if form.age.errors else "")) }}
+                            {% if form.age.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.age.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.height_cm.label(class="form-label") }}
+                            {{ form.height_cm(class="form-control" + (" is-invalid" if form.height_cm.errors else "")) }}
+                            {% if form.height_cm.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.height_cm.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.gender.label(class="form-label") }}
+                            {{ form.gender(class="form-select" + (" is-invalid" if form.gender.errors else "")) }}
+                            {% if form.gender.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.gender.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.profile_type.label(class="form-label") }}
+                            {{ form.profile_type(class="form-select" + (" is-invalid" if form.profile_type.errors else "")) }}
+                            {% if form.profile_type.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.profile_type.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.salary_monthly.label(class="form-label") }}
+                            {{ form.salary_monthly(class="form-control" + (" is-invalid" if form.salary_monthly.errors else "")) }}
+                            {% if form.salary_monthly.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.salary_monthly.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-12">
+                            {{ form.miscellaneous.label(class="form-label") }}
+                            {{ form.miscellaneous(class="form-control", rows="4") }}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save Profile
+                        </button>
+                        <a href="{{ url_for('profiles_list') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        {% if profile %}
+                        <form method="POST" action="{{ url_for('profile_toggle', id=profile.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-{{ 'warning' if profile.is_active else 'success' }}">
+                                <i class="bi bi-{{ 'x-circle' if profile.is_active else 'check-circle' }}"></i>
+                                {{ 'Deactivate' if profile.is_active else 'Activate' }}
+                            </button>
+                        </form>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                            <i class="bi bi-trash"></i> Delete Profile
+                        </button>
+                        {% endif %}
+                    </div>
+                    
+                    {% if profile %}
+                    <!-- Delete Confirmation Modal -->
+                    <div class="modal fade" id="deleteModal" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Confirm Delete</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>Are you sure you want to delete the profile for <strong>{{ profile.full_name }}</strong>?</p>
+                                    <p class="text-danger"><small>This action cannot be undone!</small></p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <form method="POST" action="{{ url_for('profile_delete', id=profile.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-danger">
+                                            <i class="bi bi-trash"></i> Delete Profile
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
