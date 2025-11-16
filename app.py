@@ -32,7 +32,8 @@ def init_db():
             db.session.add(admin)
             db.session.commit()
             print("Admin user created: ssmarriagebureau@gmail.com / ss@123")
-
+with app.app_context():
+    init_db()
 # Routes
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -177,4 +178,5 @@ def profile_delete(id):
 if __name__ == '__main__':
     init_db()
     app.run(debug=True, host='0.0.0.0', port=5000)
+
 
